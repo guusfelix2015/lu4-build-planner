@@ -1,0 +1,40 @@
+{
+  "bountyhunter": {
+    "gear": {
+      "Tallum Heavy": "tallum.png",
+      "Majestic Heavy": "majestic-heavy.png",
+      "Nightmare Light": "nightmare-light.png"
+    },
+    "skills": {
+      "Crushing Strike": "crushing-strike.png"
+    }
+  },
+  "paladin": {
+    "gear": {
+      "Majestic Heavy": "majestic-heavy.png"
+    },
+    "skills": {
+      "Royal Sacrifice / Shield of Faith": "royal-sacrifice.png"
+    }
+  },
+  "spellhowler": {
+    "gear": {
+      "Dark Crystal Robe": "dark-crystal-robe.png"
+    },
+    "skills": {
+      "Hurricane / Wind Vortex": "wind-vortex.png",
+      "Tempest": "tempest.png"
+    }
+  },
+  "phantomranger": {
+    "gear": {
+      "Soul Bow": "soul-bow.png",
+      "Majestic Light": "majestic-light.png",
+      "Nightmare Light": "nightmare-light.png"
+    },
+    "skills": {
+      "Stun Shot / Fatal Counter": "fatal-counter.png",
+      "Swift Rift / Mark of Hunter": "swift-rift.png"
+    }
+  }
+}
