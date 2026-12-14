@@ -1,11 +1,12 @@
 # Grimório LU4
 
-Planner pessoal de talentos para Spoiler, Paladin, Spellhowler e Phantom Ranger. O ponto de partida é Spoiler 67, Paladin 45 e duas subclasses planejadas. As 12 propostas usam o catálogo do LU4 Alpha 1, patch #20 de 14/12/2026.
+Planner pessoal de talentos para Spoiler, Paladin, Spellhowler e Phantom Ranger. O ponto de partida é Spoiler 67, Paladin 45 e duas subclasses planejadas. As 20 propostas usam o catálogo do LU4 Alpha 1, patch #20 de 14/12/2026.
 
 ## Abrir
 
 Abra **`index.html`** em um navegador. O arquivo inclui o catálogo, os ícones e a aplicação e pode ser hospedado em um serviço de páginas estáticas. O progresso fica no armazenamento local do navegador e origin usados. Ao mudar de dispositivo ou de endereço, configure os níveis e o checklist novamente.
 
+- Em **Builds dos amigos**, veja as classes principais de Bailarino (Bladedancer), Kesinha (Bishop), Ojuara (Overlord) e Skoll (Gladiador). Cada perfil aceita o nível da main e de uma sub e oferece um link direto para cada build.
 - Em **Talentos**, escolha classe, build e etapa. O mapa usa as posições oficiais do planejador web. A grade oferece uma visão compacta.
 - Em **Progressão**, use os níveis editáveis para refletir o personagem real. A escolha de etapa projeta saldos e ranks.
 - O checklist registra aquisições locais por classe e build. Os slots simulam acesso e seleção de presets. A compra e o salvamento no jogo são feitos na interface do LU4.
@@ -20,7 +21,8 @@ npm run build
 npm test
 ```
 
-- `src/builds.js` mantém as 12 rotas, seus ranks, equipamentos, marcos e referências.
+- `src/builds.js` mantém as 12 rotas do Irumi, seus ranks, equipamentos, marcos e referências.
+- `src/friends.js` mantém as oito rotas dos amigos.
 - `src/catalog.json` guarda o recorte de 78 nós por classe, os efeitos por rank, as restrições de classe e as coordenadas calculadas pelo planejador oficial.
 - `src/app.js` calcula os pontos por tipo, limita o checklist e controla presets, comparação e mapa.
 - `scripts/build.mjs` empacota os arquivos e os ícones em um HTML autônomo.

@@ -7,7 +7,7 @@ const read = name => readFileSync(new URL('../src/'+name, import.meta.url), 'utf
 const catalog = JSON.parse(read('catalog.json'));
 const context = vm.createContext({CATALOG:catalog,localStorage:{getItem:()=>null}});
 const model = read('app.js').split('function renderHero()')[0];
-vm.runInContext(read('builds.js')+'\n'+model,context);
+vm.runInContext([read('builds.js'),read('friends.js'),model].join('\n'),context);
 const run = expr => JSON.parse(JSON.stringify(vm.runInContext(expr,context)));
 
 test('50, 55, 70 e 75 dão pontos apenas na categoria correspondente',()=>{
@@ -17,8 +17,8 @@ test('50, 55, 70 e 75 dão pontos apenas na categoria correspondente',()=>{
   assert.deepEqual(run('budget([70,55,0,0])'),[7,3,1,0]);
   assert.deepEqual(run('budget([75,75,75,75])'),[16,8,4,4]);
 });
-test('12 builds usam talentos do arquétipo e respeitam os limites de rank',()=>{
-  assert.equal(run('Object.values(PLANS).flatMap(x=>Object.keys(x)).length'),12);
+test('20 builds usam talentos do arquétipo e respeitam os limites de rank',()=>{
+  assert.equal(run('Object.values(PLANS).flatMap(x=>Object.keys(x)).length'),20);
   for (const c of Object.values(catalog.classes)) {
     assert.equal(c.nodes.length,78);
     assert.equal(new Set(c.nodes.map(n=>n.id)).size,78);
@@ -34,4 +34,11 @@ test('os presets atuais preservam a prioridade e o orçamento verificados',()=>{
   assert.deepEqual(result,[
     [['basic_bless_the_body',3],['basic_debuff',3]],[['rogue_tricks_of_the_trade',2]]
   ]);
+});
+
+test('Skoll usa os pontos do Gladiador 72, sem gastar o saldo do Irumi',()=>{
+  assert.deepEqual(run('budget([72,0])'),[4,2,1,0]);
+  assert.equal(run('nodeFor(PLANS.gladiator.mass[2][0].id,"gladiator").name'),'Master Area Control');
+  assert.deepEqual(run('(() => {state.scope="friends";state.friendId="gladiator";state.friendLevels.gladiator=[72,45];return stageContext().pool;})()'),[6,2,1,0]);
+  assert.deepEqual(run('(() => {state.scope="personal";return stageContext().pool;})()'),[6,2,0,0]);
 });

@@ -15,11 +15,15 @@
   <span class="patch">ALPHA 1 <span>·</span> PATCH #20</span>
 </header>
 <main id="inicio">
+<div class="seg scope-tabs" role="group" aria-label="Grupo de builds">
+  <button type="button" data-action="scope" data-id="personal">Builds do Irumi</button>
+  <button type="button" data-action="scope" data-id="friends">Builds dos amigos</button>
+</div>
 <div class="class-nav" id="classes" role="group" aria-label="Classe"></div>
 <section class="hero" id="hero" aria-labelledby="hero-title"></section>
 <div id="planner" class="workspace">
   <section class="builder pane" aria-label="Planejamento de talentos">
-    <div class="section-top"><div><p class="eyebrow">Planejador pessoal</p><h2>Talentos</h2></div><a class="text-link" href="https://lu4.org/talent_system" target="_blank" rel="noopener noreferrer">Mapa oficial ↗</a></div>
+    <div class="section-top"><div><p class="eyebrow" id="section-planner-label">Planejador pessoal</p><h2>Talentos</h2></div><a class="text-link" href="https://lu4.org/talent_system" target="_blank" rel="noopener noreferrer">Mapa oficial ↗</a></div>
     <div id="build-tabs" class="build-tabs" role="group" aria-label="Build"></div>
     <div id="stage-bar" class="stage-bar"></div>
     <div id="budget" class="budget"></div>
@@ -39,7 +43,7 @@
   </aside>
 </div>
 <section id="progressao" class="pane section-block">
- <div class="section-top"><div><p class="eyebrow">Do 67 ao 75</p><h2>Progressão e checklist</h2></div></div>
+ <div class="section-top"><div><p class="eyebrow" id="section-progress-label">Do 67 ao 75</p><h2>Progressão e checklist</h2></div></div>
  <div id="progress"></div>
 </section>
 <section id="comparar" class="pane section-block">
@@ -63,6 +67,7 @@
 <div role="status" aria-live="polite" class="toast" id="toast"></div>
 <script>/*CATALOG*/</script>
 <script>/*BUILDS*/</script>
+<script>/*FRIENDS*/</script>
 <script>/*APP*/</script>
 </body>
 </html>

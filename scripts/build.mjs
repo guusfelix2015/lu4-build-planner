@@ -36,6 +36,7 @@ const result = read('src/shell.html')
   .replace('/*STYLE*/', () => read('src/style.css'))
   .replace('/*CATALOG*/', () => snapshot)
   .replace('/*BUILDS*/', () => read('src/builds.js'))
+  .replace('/*FRIENDS*/', () => read('src/friends.js'))
   .replace('/*APP*/', () => read('src/app.js'));
 writeFileSync(resolve(root, 'index.html'), result);
 console.log(`index.html gerado · ${Object.keys(iconData).length} ícones locais · ${result.length} caracteres`);

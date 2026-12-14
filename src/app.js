@@ -4,29 +4,48 @@ const TYPES=['gb','ab','gm','am'];
 const TITLES=['Básicos','Arquétipo','Master','Master de arquétipo'];
 const COLORS=['#efb876','#92c7ec','#ed9e80','#c6a4f5'];
 const IDS=Object.keys(CLASS);
-const SUFFIX={bountyhunter:'rogue',paladin:'knight',spellhowler:'wizard',phantomranger:'archer'};
+const FRIEND_IDS=Object.keys(FRIENDS);
+const PERSONAL_IDS=IDS.filter(id=>!FRIENDS[id]);
 const LIMITS=[16,8,4,4];
 const KEY='lu4-grimorio-v1';
-const defaults=()=>({classId:'bountyhunter',building:{},levels:[...START],stage:-1,view:'map',checked:{},slots:{},comparisons:{}});
+const defaults=()=>({
+  classId:'bountyhunter',scope:'personal',friendId:FRIEND_IDS[0],friendLevels:{},friendStages:{},
+  building:{},levels:[...START],stage:-1,view:'map',checked:{},slots:{},comparisons:{}
+});
 const state=defaults();
 try { Object.assign(state,JSON.parse(localStorage.getItem(KEY))||{}); } catch {}
-if(!CLASS[state.classId])state.classId='bountyhunter';
+if(!PERSONAL_IDS.includes(state.classId))state.classId='bountyhunter';
+if(!FRIENDS[state.friendId])state.friendId=FRIEND_IDS[0];
 const $=id=>document.getElementById(id);
 const e=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
 const int=x=>Math.min(75,Math.max(0,Math.trunc(Number(x)||0)));
 const sum=nums=>nums.reduce((a,b)=>a+b,0);
 const budget=levels=>CATALOG.milestones.reduce((p,[l,group])=>{p[group]+=levels.filter(x=>x>=l).length;return p},[0,0,0,0]);
-const activeId=()=>state.classId;
+const inFriends=()=>state.scope==='friends';
+const activeId=()=>inFriends()?state.friendId:state.classId;
+const friendLevels=(id=activeId())=>state.friendLevels[id]||[FRIENDS[id].level,0];
+const currentLevels=()=>inFriends()?friendLevels():state.levels;
+const stages=()=>inFriends()
+  ? CATALOG.milestones.map(([level])=>['Main no '+level,[level,friendLevels()[1]]])
+  : STEPS;
+const stage=()=>inFriends()
+  ? state.friendStages[activeId()]??(friendLevels()[0]?-1:CATALOG.milestones.findIndex(([level])=>level===65))
+  : state.stage;
+const selectStage=value=>{
+  if(inFriends())state.friendStages[activeId()]=value;
+  else state.stage=value;
+};
 const currentClass=()=>CLASS[activeId()];
 const activeBuild=()=>BUILDS[activeId()][state.building[activeId()]]?state.building[activeId()]:currentClass().slots[0];
 const build=()=>BUILDS[activeId()][activeBuild()];
-const levels=()=>STEPS[state.stage]?.[1]||state.levels;
+const levels=()=>stages()[stage()]?.[1]||currentLevels();
 const nodeFor=(id,cls=activeId())=>NODE_MAP[cls][id];
 const getNodeStatusText=k=>({acquired:'Marcado',next:'Próximo da faixa',ready:'Cabe na etapa',future:'Planejado',unused:'Fora da build',locked:'Sem acesso'}[k]);
 
 const NODE_MAP=Object.fromEntries(IDS.map(id=>[id,Object.fromEntries(CATALOG.classes[id].nodes.map(n=>[n.id,n]))]));
 function planFor(cls,key){
-  const prefixes=['basic_',SUFFIX[cls]+'_','master_',SUFFIX[cls]+'_master_'];
+  const branch=CLASS[cls].branch.toLowerCase();
+  const prefixes=['basic_',branch+'_','master_',branch+'_master_'];
   return BUILDS[cls][key].order.map((group,g)=>{
     const rows=[];
     for(const entry of group){
@@ -51,7 +70,7 @@ const slotData=()=>{
 };
 const slotCost=[0,0,500000,5000000];
 const money=new Intl.NumberFormat('pt-BR');
-const stageTitle=()=>STEPS[state.stage]?.[0]||'Seu personagem';
+const stageTitle=()=>stages()[stage()]?.[0]||(inFriends()?'Níveis informados':'Seu personagem');
 function tally(rows,limit){
   const out=[];
   for(const x of rows.slice(0,limit)){
@@ -71,12 +90,13 @@ function fullSources(ids){
 const emblem=(id)=>CATALOG.classes[id].emblem;
 let selected='', inspectRank=1;
 function stageContext(){
-  const pool=budget(levels()), actual=budget(state.levels), p=plan(), marks=checks();
-  return {pool,actual,p,marks,allocated:p.map((list,g)=>Math.min(list.length,pool[g]))};
+  const pool=budget(levels()), actual=budget(currentLevels()), p=plan(), marks=checks();
+  const endPool=inFriends()?budget([75,currentLevels()[1]]):LIMITS;
+  return {pool,actual,p,marks,endPool,allocated:p.map((list,g)=>Math.min(list.length,pool[g]))};
 }
 function statusOf(node,ctx){
   const g=TYPES.indexOf(node.kind);
-  const hits=ctx.p[g].filter(p=>p.id===node.id);
+  const hits=ctx.p[g].slice(0,ctx.endPool[g]).filter(p=>p.id===node.id);
   const current=hits.filter(p=>p.order<=Math.min(ctx.marks[g]||0,ctx.actual[g])).length;
   const projected=hits.filter(p=>p.order<=ctx.pool[g]).length;
   let kind='unused';
@@ -89,7 +109,7 @@ function statusOf(node,ctx){
 }
 function descriptionFor(id){
   const b=build();
-  const strip=id.replace(/^(basic_|master_|(rogue|knight|wizard|archer)(_master)?_)/,'');
+  const strip=id.replace(new RegExp('^(basic_|master_|'+currentClass().branch.toLowerCase()+'(_master)?_)'),'');
   const why={
     bless_the_body:'HP para sobreviver a pulls ou ao foco na primeira troca.',
     debuff:'Maior consistência ao aplicar o controle do seu kit.',
@@ -123,7 +143,17 @@ function descriptionFor(id){
     area_control:'Cobre uma área maior e reduz pressão inimiga de AoE.',
     precision:'Dá chance melhor de conectar skills contra alvos com esquiva.',
     vitality:'Combina HP máximo e cura recebida para sustentar o foco.',
-    magic_protection:'Aumenta a defesa mágica para segurar pressão de conjuradores.'
+    magic_protection:'Aumenta a defesa mágica para segurar pressão de conjuradores.',
+    rhythm_clarity:'Reduz o custo de MP dos ritmos usados para manter a party.',
+    swift_reprise:'Encadeia danças e debuffs com menos intervalo.',
+    marchers_guard:'Protege contra armas melee e stun enquanto usa heavy.',
+    dissonant_training:'Aumenta o alcance de debuffs direcionados e melhora a aplicação de Hex e Power Break.',
+    restorative_study:'Aumenta a potência das curas que o Kesinha aplica.',
+    healing_reach:'Permite curar aliados de mais longe com as curas listadas.',
+    ritual_fluency:'Diminui a espera entre skills do Overlord.',
+    measured_casting:'Economiza MP para manter buffs e seals ao longo da luta.',
+    combat_technique:'Aumenta o dano das skills físicas com dual swords, incluindo a rotação Sonic.',
+    rush_barrier:'Ao usar Rush, ajuda o Skoll a sobreviver ao foco da entrada.'
   };
   if(why[strip])return why[strip];
   const n=nodeFor(id);
@@ -131,20 +161,34 @@ function descriptionFor(id){
     n.category==='Defense'?'Complementa a mitigação do preset '+b.name+' na janela descrita no efeito.':
     'Melhora a continuidade da rotação do preset '+b.name+'. Confira a condição de ativação.';
 }
+function sharePath(id=activeId(),preset=activeBuild()){
+  return '#amigos/'+id+'/'+preset;
+}
 function renderHero(){
   const c=currentClass();
+  const friend=inFriends()?FRIENDS[activeId()]:null;
+  const group=inFriends()?FRIEND_IDS:PERSONAL_IDS;
   document.documentElement.style.setProperty('--accent',c.color);
-  $('classes').innerHTML=IDS.map((id,i)=>{
-    const k=CLASS[id], l=state.levels[i];
-    return '<button class="class-btn" style="--cc:'+k.color+'" data-action="class" data-id="'+id+'" aria-pressed="'+(id===activeId())+'"><img src="'+emblem(id)+'" alt=""><span><strong>'+e(k.label)+'</strong><small>'+e(k.branch)+' · '+(l?'nível '+l:'sub planejada')+'</small></span></button>';
+  document.querySelectorAll('[data-action=scope]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.id===state.scope));
+  $('classes').innerHTML=group.map((id,i)=>{
+    const k=CLASS[id], f=FRIENDS[id], l=f?friendLevels(id)[0]:state.levels[i];
+    const title=f?f.nick:k.label;
+    const role=f?k.label+' · Main'+(l?' '+l:''):i===0?'Main do Irumi · nível '+l:k.branch+' · '+(l?'nível '+l:'sub planejada');
+    return '<button class="class-btn" style="--cc:'+k.color+'" data-action="class" data-id="'+id+'" aria-pressed="'+(id===activeId())+'"><img src="'+emblem(id)+'" alt=""><span><strong>'+e(title)+'</strong><small>'+e(role)+'</small></span></button>';
   }).join('');
-  $('hero').innerHTML='<div class="hero-copy"><p class="eyebrow">'+e(c.full)+' · '+e(c.branch)+'</p><h1 id="hero-title">'+e(c.label)+'</h1><p class="tagline">'+e(c.headline)+'</p><p>'+e(c.role)+'</p></div><div class="hero-art" aria-hidden="true"><img src="'+emblem(activeId())+'" alt=""></div>';
+  $('hero').innerHTML='<div class="hero-copy"><p class="eyebrow">'+e(friend?c.label+' · Main · '+c.branch:c.full+' · '+c.branch)+'</p><h1 id="hero-title">'+e(friend?friend.nick:c.label)+'</h1><p class="tagline">'+e(c.headline)+'</p><p>'+e(c.role)+'</p>'+(friend?'<button type="button" class="chip-button share-button" data-action="share">Copiar link desta build</button><div id="share-fallback" hidden></div>':'')+'</div><div class="hero-art" aria-hidden="true"><img src="'+emblem(activeId())+'" alt=""></div>';
+  $('section-planner-label').textContent=friend?'Builds dos amigos':'Planejador pessoal';
+  $('section-progress-label').textContent=friend?'Progressão da classe principal':'Do 67 ao 75';
+  $('estrategia').hidden=Boolean(friend);
 }
 function renderStage(ctx){
   $('build-tabs').innerHTML=Object.entries(BUILDS[activeId()]).map(([id,p])=>'<button class="build-btn" data-action="build" data-id="'+id+'" aria-pressed="'+(activeBuild()===id)+'">'+e(p.name)+'</button>').join('');
-  $('stage-bar').innerHTML='<label><small>Etapa exibida</small><select id="stage" data-field="stage"><option value="-1">Seu personagem</option>'+STEPS.map(([label],i)=>'<option value="'+i+'" '+(state.stage===i?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>'+
-  IDS.map((id,i)=>'<label class="level"><small>'+e(CLASS[id].label)+'</small><input type="number" min="0" max="75" value="'+state.levels[i]+'" data-field="level" data-id="'+i+'" inputmode="numeric" aria-label="Nível atual de '+e(CLASS[id].label)+'"></label>').join('')+
-  (state.stage>=0?'<span class="meta">Simulação '+levels().join(' / ')+'</span>':'');
+  const labels=inFriends()?['Nível da main','Nível da única sub']:PERSONAL_IDS.map(id=>CLASS[id].label);
+  const chars=currentLevels();
+  $('stage-bar').innerHTML='<label><small>Etapa exibida</small><select id="stage" data-field="stage"><option value="-1">'+(inFriends()?'Níveis informados':'Seu personagem')+'</option>'+stages().map(([label],i)=>'<option value="'+i+'" '+(stage()===i?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>'+
+  labels.map((label,i)=>'<label class="level"><small>'+e(label)+'</small><input type="number" min="0" max="75" value="'+(inFriends()&&!chars[i]?'':chars[i])+'" placeholder="—" data-field="level" data-id="'+i+'" inputmode="numeric" aria-label="'+e(inFriends()?label:'Nível atual de '+label)+'"></label>').join('')+
+  (stage()>=0?'<span class="meta">Simulação '+levels().map(l=>l||'—').join(' / ')+'</span>':'')+
+  (inFriends()&&chars.some(l=>!l)?'<p class="level-note">Preencha os níveis que faltam. A escadinha usa o nível informado da sub e projeta apenas a evolução da main.</p>':'');
   $('budget').innerHTML=TITLES.map((title,g)=>{
     const marked=Math.min(ctx.actual[g],ctx.marks[g]||0);
     return '<div style="--tone:'+COLORS[g]+'"><small>'+e(title)+'</small><b>'+ctx.pool[g]+'</b><span>'+ctx.allocated[g]+' planejados · '+(ctx.pool[g]-ctx.allocated[g])+' livres</span><span>'+marked+' marcados · '+(ctx.actual[g]-marked)+' a marcar</span></div>';
@@ -234,18 +278,18 @@ function fmtList(l,limit,cls){
   return tally(l,limit).map(x=>e(nodeFor(x.id,cls).name)+' <b>'+x.rank+'</b>').join(' · ')||'—';
 }
 function renderProgress(ctx){
-  const projections=STEPS.map(([label,lv],i)=>({label,lv,i,pool:budget(lv)}));
-  const routeColumns=TITLES.map((t,g)=>'<div class="data-card"><h3>'+t+'</h3><p>'+(ctx.marks[g]||0)+' marcados · '+ctx.actual[g]+' ganhos hoje</p><div class="rank-list">'+ctx.p[g].map((x,i)=>{
+  const projections=stages().map(([label,lv],i)=>({label,lv,i,pool:budget(lv)}));
+  const routeColumns=TITLES.map((t,g)=>'<div class="data-card"><h3>'+t+'</h3><p>'+(ctx.marks[g]||0)+' marcados · '+ctx.actual[g]+' ganhos hoje</p><div class="rank-list">'+ctx.p[g].slice(0,ctx.endPool[g]).map((x,i)=>{
     const checked=i<(ctx.marks[g]||0),disabled=i>=ctx.actual[g]||(!checked&&i!==(ctx.marks[g]||0));
     return '<label class="check-row"><input type="checkbox" data-field="check" data-id="'+g+':'+i+'" '+(checked?'checked ':'')+(disabled?'disabled':'')+'><span><strong>'+x.order+'.</strong> '+e(nodeFor(x.id).name)+' '+x.rank+'/'+nodeFor(x.id).max+'</span></label>';
   }).join('')+'</div></div>').join('');
-  $('progress').innerHTML='<p>Marque o que já aprendeu no jogo. A ordem reinicia em cada faixa de pontos. A etapa exibida muda a projeção, e os níveis editáveis definem o limite do checklist.</p>'+
-   '<div class="scroll-table"><table><thead><tr><th>Marco</th><th>Spoiler / Tank / SPH / PR</th>'+TITLES.map(t=>'<th>'+t+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+
-   projections.map(x=>'<tr><td><button data-action="stage" data-id="'+x.i+'" class="chip-button">'+e(x.label)+'</button></td><td>'+x.lv.join(' / ')+'</td>'+x.pool.map(y=>'<td>'+y+'</td>').join('')+'<td>'+sum(x.pool)+'</td></tr>').join('')+
-   '</tbody></table></div><h3 style="margin:17px 0 8px">Distribuição na etapa · '+e(stageTitle())+'</h3><div class="scroll-table"><table><thead><tr><th>Faixa</th><th>Distribuição nesta etapa</th><th>Próximo ponto</th><th>Build completa</th></tr></thead><tbody>'+
+  $('progress').innerHTML='<p>Marque o que já aprendeu no jogo. A ordem reinicia em cada tipo de ponto. A etapa exibida muda a projeção, e os níveis editáveis definem o limite do checklist.</p>'+
+   '<div class="scroll-table"><table><thead><tr><th>Marco</th><th>'+(inFriends()?'Main / sub':'Spoiler / Tank / SPH / PR')+'</th>'+TITLES.map(t=>'<th>'+t+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+
+   projections.map(x=>'<tr><td><button data-action="stage" data-id="'+x.i+'" class="chip-button">'+e(x.label)+'</button></td><td>'+x.lv.map(n=>n||'—').join(' / ')+'</td>'+x.pool.map(y=>'<td>'+y+'</td>').join('')+'<td>'+sum(x.pool)+'</td></tr>').join('')+
+   '</tbody></table></div><h3 style="margin:17px 0 8px">Distribuição na etapa · '+e(stageTitle())+'</h3><div class="scroll-table"><table><thead><tr><th>Faixa</th><th>Distribuição nesta etapa</th><th>Próximo ponto</th><th>'+(inFriends()?'Main no 75 · mesma sub':'Build completa')+'</th></tr></thead><tbody>'+
    TITLES.map((t,g)=>{
-     const x=ctx.p[g][ctx.allocated[g]];
-     return '<tr><td>'+t+'</td><td>'+fmtList(ctx.p[g],ctx.allocated[g],activeId())+'</td><td>'+(x?e(nodeFor(x.id).name)+' '+x.rank:'Completo')+'</td><td>'+fmtList(ctx.p[g],LIMITS[g],activeId())+'</td></tr>';
+     const x=ctx.p[g].slice(0,ctx.endPool[g])[ctx.allocated[g]];
+     return '<tr><td>'+t+'</td><td>'+fmtList(ctx.p[g],ctx.allocated[g],activeId())+'</td><td>'+(x?e(nodeFor(x.id).name)+' '+x.rank:'Completo')+'</td><td>'+fmtList(ctx.p[g],ctx.endPool[g],activeId())+'</td></tr>';
    }).join('')+'</tbody></table></div><h3 style="margin:18px 0 9px">Ordem completa por ponto</h3><div class="data-grid">'+routeColumns+'</div>';
 }
 function renderCompare(ctx){
@@ -280,12 +324,12 @@ function renderStrategy(){
   '<article class="data-card"><h3>Manter seu Paladin</h3><p>Eu manteria o Tank 45 atual. Já investiu nele e ele complementa o grupo com Royal Sacrifice e Shield of Faith, conforme o nível. Se você ainda estivesse fazendo a escolha e quisesse utilidade ofensiva de controle, avaliaria Shillien Knight. A rota do planner é para Paladin. A troca preserva pontos já obtidos no slot, mas reinicia os presets da sub trocada. '+sourceLinks(['paladin','shillien','talent'])+'</p></article></div>';
 }
 function renderSources(){
-  $('sources').innerHTML='<p>A disposição do mapa segue as coordenadas do planejador web oficial. As linhas unem as seleções da mesma faixa para leitura visual. Os ranks dependem do tipo de ponto e das condições listadas no talento. O preset inicial supõe as outras duas subs ainda fechadas. O saldo completo de 32 pressupõe os quatro slots no 75.</p><div class="source-grid">'+fullSources(Object.keys(SOURCES))+'</div>';
+  $('sources').innerHTML='<p>A disposição do mapa segue as coordenadas do planejador web oficial. As linhas unem as seleções da mesma faixa para leitura visual. Os ranks dependem do tipo de ponto e das condições listadas no talento. '+(inFriends()?'O saldo desta aba considera apenas a main e a sub informada. As builds recomendadas são para a main.':'O preset inicial supõe as outras duas subs ainda fechadas. O saldo completo de 32 pressupõe os quatro slots no 75.')+'</p><div class="source-grid">'+fullSources(Object.keys(SOURCES))+'</div>';
 }
 function render(){
  const ctx=stageContext();
  if(!nodeFor(selected))selected=ctx.p[0][0].id;
- renderHero();renderStage(ctx);renderTree(ctx);renderBrief();renderInspector(ctx);renderSlots();renderProgress(ctx);renderCompare(ctx);renderEquipment();renderStrategy();renderSources();
+ renderHero();renderStage(ctx);renderTree(ctx);renderBrief();renderInspector(ctx);renderSlots();renderProgress(ctx);renderCompare(ctx);renderEquipment();if(!inFriends())renderStrategy();renderSources();
 }
 let toastTimer;
 function toast(message){
@@ -303,6 +347,34 @@ function setBuild(value){
  state.building[activeId()]=value;
  selected=plan()[0][0].id;inspectRank=1;
 }
+function syncSharePath(){
+  window.history.replaceState(null,'',inFriends()?sharePath():'#inicio');
+}
+function openSharedBuild(){
+  const [,id,preset]=window.location.hash.split('/');
+  if(!window.location.hash.startsWith('#amigos'))return false;
+  if(window.location.hash!=='#amigos'&&!FRIENDS[id])return false;
+  state.scope='friends';
+  if(FRIENDS[id])state.friendId=id;
+  if(BUILDS[activeId()][preset])setBuild(preset);
+  else {selected='';inspectRank=1;}
+  return true;
+}
+async function copyShareLink(){
+  const base=window.location.protocol==='file:'
+    ? 'https://guusfelix2015.github.io/lu4-build-planner/'
+    : window.location.href;
+  const url=new URL(sharePath(),base).href;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Link da build copiado.');
+  } catch {
+    const target=$('share-fallback');
+    target.innerHTML='<input class="share-url" type="url" readonly aria-label="Link da build" value="'+e(url)+'">';
+    target.hidden=false;
+    target.firstElementChild.select();
+  }
+}
 function end(restore){
  setStorage();render();
  if(restore){
@@ -315,8 +387,14 @@ document.addEventListener('click',event=>{
   if(!b||b.disabled)return;
   const id=b.dataset.id,a=b.dataset.action;
   switch(a){
-    case 'class': state.classId=id; selected='';inspectRank=1;break;
-    case 'build':setBuild(id);break;
+    case 'scope': state.scope=id;selected='';inspectRank=1;syncSharePath();break;
+    case 'class': {
+      if(inFriends()){state.friendId=id;syncSharePath();}
+      else state.classId=id;
+      selected='';inspectRank=1;break;
+    }
+    case 'build':setBuild(id);if(inFriends())syncSharePath();break;
+    case 'share':copyShareLink();return;
     case 'view':state.view=id;break;
     case 'node':{
       selected=id;
@@ -328,8 +406,8 @@ document.addEventListener('click',event=>{
     case 'rank': inspectRank=Number(id);break;
     case 'mark': mark(Number(id),(checks()[Number(id)]||0)+1);break;
     case 'unmark': mark(Number(id),(checks()[Number(id)]||0)-1);break;
-    case 'stage': state.stage=Number(id);break;
-    case 'activate': {const sl=slotData();sl.active=Number(id);setBuild(sl.builds[sl.active]);toast('Slot '+(sl.active+1)+' aberto no planner.');break;}
+    case 'stage': selectStage(Number(id));break;
+    case 'activate': {const sl=slotData();sl.active=Number(id);setBuild(sl.builds[sl.active]);if(inFriends())syncSharePath();toast('Slot '+(sl.active+1)+' aberto no planner.');break;}
     case 'unlock': {const sl=slotData(),i=Number(id);sl.unlocked[i]=true;sl.builds[i]=currentClass().slots[i]||'';toast('Slot '+(i+1)+' desbloqueado na simulação.');break;}
     default:return;
   }
@@ -338,13 +416,20 @@ document.addEventListener('click',event=>{
 document.addEventListener('change', event=>{
   const el=event.target, id=el.dataset.id;
   switch(el.dataset.field){
-    case 'stage':state.stage=Number(el.value);break;
+    case 'stage':selectStage(Number(el.value));break;
     case 'level':{
-      state.levels[Number(id)]=int(el.value);
-      state.stage=-1;
-      const now=budget(state.levels);
-      Object.entries(state.checked).forEach(([b,marks])=>state.checked[b]=marks.map((n,i)=>Math.min(n,now[i])));
-      if((state.levels[2]>0&&state.levels[1]<52)||(state.levels[3]>0&&state.levels[2]<52))toast('Confira a liberação da próxima sub no nível 52 da anterior.');
+      const friend=inFriends();
+      const values=currentLevels().slice();
+      values[Number(id)]=int(el.value);
+      if(friend)state.friendLevels[activeId()]=values;
+      else state.levels=values;
+      selectStage(-1);
+      const now=budget(values);
+      for(const [key,marks] of Object.entries(state.checked)){
+        const [cls]=key.split(':');
+        if(friend?cls===activeId():PERSONAL_IDS.includes(cls))state.checked[key]=marks.map((n,i)=>Math.min(n,now[i]));
+      }
+      if(!friend&&((values[2]>0&&values[1]<52)||(values[3]>0&&values[2]<52)))toast('Confira a liberação da próxima sub no nível 52 da anterior.');
       break;
     }
     case 'compare':state.comparisons[activeId()]=el.value;break;
@@ -358,4 +443,6 @@ document.addEventListener('change', event=>{
 });
 let resize;
 window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{const map=$('map-lines');if(map)drawConnections(map,CATALOG.classes[activeId()].nodes,stageContext());},70);});
+window.addEventListener('hashchange',()=>{if(openSharedBuild())end();});
+openSharedBuild();
 render();
