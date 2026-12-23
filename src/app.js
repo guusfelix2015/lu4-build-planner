@@ -306,12 +306,15 @@ function renderCompare(ctx){
 function renderEquipment(){
   const b=build(),c=currentClass();
   const gearIcons=Object.entries(CATALOG.classes[activeId()].gear||{});
+  const dyes=c.dyes?'<article class="data-card dyes-card"><h3>Dyes</h3>'+c.dyes.map(({name,symbols,detail})=>
+    '<h4>'+e(name)+'</h4><ul>'+symbols.map(symbol=>'<li><code>'+e(symbol)+'</code></li>').join('')+'</ul><p>'+e(detail)+'</p>'
+  ).join('')+'<p>'+sourceLinks(['dyes'])+'</p></article>':'';
   $('equipment').innerHTML='<div class="data-grid"><article class="data-card"><p class="eyebrow">'+e(b.tag)+'</p><h3>'+e(b.name)+'</h3>'+
   b.gear.map(g=>{
     const art=gearIcons.filter(([label])=>g.includes(label));
     return '<div class="gear-row">'+(art.length?art.map(([label,src])=>'<img class="mini-icon" alt="'+e(label)+'" src="'+src+'">').join(''):'<span aria-hidden="true">◇</span>')+e(g)+'</div>';
   }).join('')+
-  '<p><b>Rotação.</b> '+e(b.play)+'</p></article>'+c.skills.map(([title,detail])=>{
+  '<p><b>Rotação.</b> '+e(b.play)+'</p></article>'+dyes+c.skills.map(([title,detail])=>{
     const skill=CATALOG.classes[activeId()].skills?.[title];
     return '<article class="data-card"><div class="gear-row">'+(skill?'<img class="mini-icon" alt="" src="'+skill+'">':'')+'<h3>'+e(title)+'</h3></div><p>'+e(detail)+'</p></article>';
   }).join('')+'</div><p class="notice">As indicações de equipamento são recomendações de uso. Confira exigência da grade, SA, raridade, enchant e disponibilidade no seu mundo.</p><p>'+sourceLinks(c.links)+'</p>';

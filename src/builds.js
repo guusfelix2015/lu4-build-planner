@@ -4,6 +4,7 @@ const SOURCES = {
   map: ['Planejador oficial · posições e ícones', 'https://lu4.org/talent_system'],
   sub: ['Wiki LU4 · subclasses', 'https://mw2.wiki/lu4-b-w-c/posts/post/800-sub-class-on-lu4'],
   sets: ['Wiki LU4 · bônus de sets', 'https://masterwork.wiki/lu4/posts/post/558-cba-grade-sets-upgrades'],
+  dyes: ['Wiki LU4 · guia de dyes', 'https://masterwork.wiki/lu4/posts/post/328'],
   aSets: ['Patch LU4 · equipamento A-grade', 'https://mw5.community/topic/218948-patchnote-060726-liberta-ultimata-alpha-1-gamma-update-4/?comment=3102822&do=findComment'],
   dual: ['Wiki LU4 · adagas e blunts duplas', 'https://mw2.wiki/lu4-gamma/posts/post/561-dual-daggers-and-blunts'],
   weapons: ['Wiki LU4 · armas', 'https://mw2.wiki/lu4-gamma/posts/post/793-all-weapon-types'],
@@ -27,9 +28,23 @@ const CLASS = {
     skills:[['Crushing Strike','Ataque físico em área que reduz defesas e resistência a stun. Com blunt ou dual blunt, pode ativar Collector’s Guard quando o talento estiver aprendido.'],['Spoil / Sweeper','Spoil prepara o monstro e Sweeper recolhe os itens extras. Avalie o farm por itens por tempo, consumo e interrupções.'],['Hide / Backstab','Use Hide para escolher o ângulo. Backstab é um Blow pelas costas. Surgical Aim melhora a chance de acertar Blows.'],['Collector’s Experience / Potential Ability','Collector’s Experience favorece o kit de blunt. Potential Ability favorece dagger com light. Para Blows, avalie DEX, acerto e posicionamento.']],
     links:['bountyhunter','blows','sets','aSets','dual','weapons']},
   paladin:{label:'Paladin', full:'Tank · Paladin', branch:'Knight', color:'#77cac1', headline:'Segure a entrada e proteja a party.', role:'Seu Tank 45 usa Heavy, escudo e arma de uma mão nos dois presets.', slots:['defense','offense'],
+    dyes:[{
+      name:'Linha de frente',
+      symbols:['+4 WIT / −4 INT', '+4 DEX / −4 STR', '+4 CON / −4 STR'],
+      detail:'Compre WIT primeiro para acelerar as skills que usam cast. DEX ajuda na mobilidade e no bloqueio com escudo. CON aumenta HP e CP.'
+    }],
     skills:[['Aggression / Aura of Hate','Ferramentas de pressão e proteção. Stand Firm concede mitigação ao usar essas habilidades quando elas estiverem disponíveis.'],['Ultimate Defence','Cooldown defensivo. Renewed Resolve adiciona recuperação de HP e remove um debuff quando disparado pelas skills listadas no talento.'],['Royal Sacrifice / Shield of Faith','Gatilhos de Royal Aegis. Sacrifice precisa ser usado em outro membro da party. Confira aquisição da skill na sua classe antes de contar com o gatilho.'],['Atributos','CON e mitigação são prioridades do preset defensivo. STR é uma opção para o agressivo. Preserve os requisitos de Heavy e escudo descritos nos talentos.']],
     links:['paladin','shillien','sets','aSets']},
   spellhowler:{label:'Spellhowler', full:'Spellhowler / Storm Screamer', branch:'Wizard', color:'#b7a6fa', headline:'Abra a janela de dano. Preserve a distância.', role:'Sub planejada. Programe os talentos agora e aplique o preset depois de desbloquear a classe.', slots:['farm','balanced','burst'],
+    dyes:[{
+      name:'PvP equilibrado · recomendado',
+      symbols:['+4 WIT / −4 MEN', '+4 CON / −4 STR'],
+      detail:'Compre WIT primeiro para ganhar velocidade de cast. CON aumenta HP e CP. Deixe a terceira vaga livre enquanto avalia quanto dano mágico recebe.'
+    },{
+      name:'PvP / Burst',
+      symbols:['+4 WIT / −4 MEN', '+4 INT / −4 MEN', '+4 CON / −4 STR'],
+      detail:'INT aumenta o ataque mágico. As duas dyes de magia somam −8 MEN, reduzindo defesa mágica, MP máximo e regeneração de MP.'
+    }],
     skills:[['Hurricane / Wind Vortex','Hurricane é a pressão single-target. Quando Wind Vortex e Vortex Resonance estiverem disponíveis, use Vortex antes de Hurricane para aproveitar a janela do talento.'],['Tempest','Use contra alvos agrupados. Mass Sorcery aumenta potência de AoE. Cataclysm trabalha o alcance das skills que lista.'],['Body to Mind / Shadow Flare','Body to Mind troca HP por MP. Arcane Replenishment usa Shadow Flare como gatilho para recuperar MP por dano mágico single-target durante sua janela.'],['Atributos','INT para pressão mágica e WIT para conjuração. Nas builds de PvP, preserve HP e considere joias e resistência para conseguir completar a rotação.']],
     links:['spellhowler','vortex','mechanics','sets','aSets','weapons']},
   phantomranger:{label:'Phantom Ranger', full:'Phantom Ranger / Ghost Sentinel', branch:'Archer', color:'#aacd79', headline:'Crie distância e puna a exposição.', role:'Sub planejada. Os presets partem de Bow + Light e ajustam a distância, pressão e reposicionamento.', slots:['farm','balanced','burst'],

@@ -21,6 +21,7 @@ main{max-width:1370px;margin:auto;padding:15px 25px 52px}.class-nav{display:grid
 @media(max-width:515px){main{padding:10px 11px 26px}.top{height:56px;padding:0 12px}.top nav a:nth-child(n+3){display:none}.top .brand{font-size:12px;letter-spacing:.075em}.brand-mark{font-size:16px;padding:2px 6px}.class-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.class-btn{min-height:46px;padding:5px 9px}.class-btn img{width:28px;height:28px}.hero{min-height:205px;padding:22px 14px}.hero h1{font-size:44px}.hero-copy{max-width:87%}.hero-art{right:-105px;opacity:.38}.builder,.section-block{padding:12px}.budget div{padding:5px}.budget small{line-height:1.15;min-height:23px}.map-shell{height:360px;min-height:0}.star-map{width:330px}.node{width:20px}.side{grid-template-columns:1fr}.preset-panel{grid-column:auto}.map-title h3{font-size:18px}.map-title .seg button{padding:4px 7px}.grid-tree{gap:6px}.grid-sector{padding:6px}.grid-sector>div{gap:4px}.stage-bar .level{min-width:50px}.stage-bar label:first-child{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .scope-tabs{gap:7px;margin-top:9px}.scope-tabs button{padding:8px 12px}.share-button{margin-top:13px}.share-url{max-width:100%;width:390px;padding:5px;margin-top:7px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--text)}.level-note{flex-basis:100%;font-size:11px}.hero-copy>p:not(.eyebrow){max-width:550px}
+.dyes-card h4{margin-top:12px}.dyes-card ul{margin:5px 0 7px}.dyes-card code{color:var(--accent);font-size:11px}.dyes-card h4~p:last-child{margin-top:10px}
 </style>
 </head>
 <body>
@@ -90,6 +91,7 @@ for(const group of Object.values(CATALOG.classes)) for(const node of group.nodes
   map: ['Planejador oficial · posições e ícones', 'https://lu4.org/talent_system'],
   sub: ['Wiki LU4 · subclasses', 'https://mw2.wiki/lu4-b-w-c/posts/post/800-sub-class-on-lu4'],
   sets: ['Wiki LU4 · bônus de sets', 'https://masterwork.wiki/lu4/posts/post/558-cba-grade-sets-upgrades'],
+  dyes: ['Wiki LU4 · guia de dyes', 'https://masterwork.wiki/lu4/posts/post/328'],
   aSets: ['Patch LU4 · equipamento A-grade', 'https://mw5.community/topic/218948-patchnote-060726-liberta-ultimata-alpha-1-gamma-update-4/?comment=3102822&do=findComment'],
   dual: ['Wiki LU4 · adagas e blunts duplas', 'https://mw2.wiki/lu4-gamma/posts/post/561-dual-daggers-and-blunts'],
   weapons: ['Wiki LU4 · armas', 'https://mw2.wiki/lu4-gamma/posts/post/793-all-weapon-types'],
@@ -113,9 +115,23 @@ const CLASS = {
     skills:[['Crushing Strike','Ataque físico em área que reduz defesas e resistência a stun. Com blunt ou dual blunt, pode ativar Collector’s Guard quando o talento estiver aprendido.'],['Spoil / Sweeper','Spoil prepara o monstro e Sweeper recolhe os itens extras. Avalie o farm por itens por tempo, consumo e interrupções.'],['Hide / Backstab','Use Hide para escolher o ângulo. Backstab é um Blow pelas costas. Surgical Aim melhora a chance de acertar Blows.'],['Collector’s Experience / Potential Ability','Collector’s Experience favorece o kit de blunt. Potential Ability favorece dagger com light. Para Blows, avalie DEX, acerto e posicionamento.']],
     links:['bountyhunter','blows','sets','aSets','dual','weapons']},
   paladin:{label:'Paladin', full:'Tank · Paladin', branch:'Knight', color:'#77cac1', headline:'Segure a entrada e proteja a party.', role:'Seu Tank 45 usa Heavy, escudo e arma de uma mão nos dois presets.', slots:['defense','offense'],
+    dyes:[{
+      name:'Linha de frente',
+      symbols:['+4 WIT / −4 INT', '+4 DEX / −4 STR', '+4 CON / −4 STR'],
+      detail:'Compre WIT primeiro para acelerar as skills que usam cast. DEX ajuda na mobilidade e no bloqueio com escudo. CON aumenta HP e CP.'
+    }],
     skills:[['Aggression / Aura of Hate','Ferramentas de pressão e proteção. Stand Firm concede mitigação ao usar essas habilidades quando elas estiverem disponíveis.'],['Ultimate Defence','Cooldown defensivo. Renewed Resolve adiciona recuperação de HP e remove um debuff quando disparado pelas skills listadas no talento.'],['Royal Sacrifice / Shield of Faith','Gatilhos de Royal Aegis. Sacrifice precisa ser usado em outro membro da party. Confira aquisição da skill na sua classe antes de contar com o gatilho.'],['Atributos','CON e mitigação são prioridades do preset defensivo. STR é uma opção para o agressivo. Preserve os requisitos de Heavy e escudo descritos nos talentos.']],
     links:['paladin','shillien','sets','aSets']},
   spellhowler:{label:'Spellhowler', full:'Spellhowler / Storm Screamer', branch:'Wizard', color:'#b7a6fa', headline:'Abra a janela de dano. Preserve a distância.', role:'Sub planejada. Programe os talentos agora e aplique o preset depois de desbloquear a classe.', slots:['farm','balanced','burst'],
+    dyes:[{
+      name:'PvP equilibrado · recomendado',
+      symbols:['+4 WIT / −4 MEN', '+4 CON / −4 STR'],
+      detail:'Compre WIT primeiro para ganhar velocidade de cast. CON aumenta HP e CP. Deixe a terceira vaga livre enquanto avalia quanto dano mágico recebe.'
+    },{
+      name:'PvP / Burst',
+      symbols:['+4 WIT / −4 MEN', '+4 INT / −4 MEN', '+4 CON / −4 STR'],
+      detail:'INT aumenta o ataque mágico. As duas dyes de magia somam −8 MEN, reduzindo defesa mágica, MP máximo e regeneração de MP.'
+    }],
     skills:[['Hurricane / Wind Vortex','Hurricane é a pressão single-target. Quando Wind Vortex e Vortex Resonance estiverem disponíveis, use Vortex antes de Hurricane para aproveitar a janela do talento.'],['Tempest','Use contra alvos agrupados. Mass Sorcery aumenta potência de AoE. Cataclysm trabalha o alcance das skills que lista.'],['Body to Mind / Shadow Flare','Body to Mind troca HP por MP. Arcane Replenishment usa Shadow Flare como gatilho para recuperar MP por dano mágico single-target durante sua janela.'],['Atributos','INT para pressão mágica e WIT para conjuração. Nas builds de PvP, preserve HP e considere joias e resistência para conseguir completar a rotação.']],
     links:['spellhowler','vortex','mechanics','sets','aSets','weapons']},
   phantomranger:{label:'Phantom Ranger', full:'Phantom Ranger / Ghost Sentinel', branch:'Archer', color:'#aacd79', headline:'Crie distância e puna a exposição.', role:'Sub planejada. Os presets partem de Bow + Light e ajustam a distância, pressão e reposicionamento.', slots:['farm','balanced','burst'],
@@ -563,12 +579,15 @@ function renderCompare(ctx){
 function renderEquipment(){
   const b=build(),c=currentClass();
   const gearIcons=Object.entries(CATALOG.classes[activeId()].gear||{});
+  const dyes=c.dyes?'<article class="data-card dyes-card"><h3>Dyes</h3>'+c.dyes.map(({name,symbols,detail})=>
+    '<h4>'+e(name)+'</h4><ul>'+symbols.map(symbol=>'<li><code>'+e(symbol)+'</code></li>').join('')+'</ul><p>'+e(detail)+'</p>'
+  ).join('')+'<p>'+sourceLinks(['dyes'])+'</p></article>':'';
   $('equipment').innerHTML='<div class="data-grid"><article class="data-card"><p class="eyebrow">'+e(b.tag)+'</p><h3>'+e(b.name)+'</h3>'+
   b.gear.map(g=>{
     const art=gearIcons.filter(([label])=>g.includes(label));
     return '<div class="gear-row">'+(art.length?art.map(([label,src])=>'<img class="mini-icon" alt="'+e(label)+'" src="'+src+'">').join(''):'<span aria-hidden="true">◇</span>')+e(g)+'</div>';
   }).join('')+
-  '<p><b>Rotação.</b> '+e(b.play)+'</p></article>'+c.skills.map(([title,detail])=>{
+  '<p><b>Rotação.</b> '+e(b.play)+'</p></article>'+dyes+c.skills.map(([title,detail])=>{
     const skill=CATALOG.classes[activeId()].skills?.[title];
     return '<article class="data-card"><div class="gear-row">'+(skill?'<img class="mini-icon" alt="" src="'+skill+'">':'')+'<h3>'+e(title)+'</h3></div><p>'+e(detail)+'</p></article>';
   }).join('')+'</div><p class="notice">As indicações de equipamento são recomendações de uso. Confira exigência da grade, SA, raridade, enchant e disponibilidade no seu mundo.</p><p>'+sourceLinks(c.links)+'</p>';
