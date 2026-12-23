@@ -16,6 +16,11 @@ const state=defaults();
 try { Object.assign(state,JSON.parse(localStorage.getItem(KEY))||{}); } catch {}
 if(!PERSONAL_IDS.includes(state.classId))state.classId='bountyhunter';
 if(!FRIENDS[state.friendId])state.friendId=FRIEND_IDS[0];
+if(!state.irumiPvpRevision){
+  const oldMarks=state.checked['bountyhunter:balanced'];
+  if(oldMarks)state.checked['bountyhunter:balanced']=[Math.min(oldMarks[0],3),oldMarks[1],Math.min(oldMarks[2],1),oldMarks[3]];
+  state.irumiPvpRevision=1;
+}
 const $=id=>document.getElementById(id);
 const e=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
 const int=x=>Math.min(75,Math.max(0,Math.trunc(Number(x)||0)));
@@ -23,6 +28,7 @@ const sum=nums=>nums.reduce((a,b)=>a+b,0);
 const budget=levels=>CATALOG.milestones.reduce((p,[l,group])=>{p[group]+=levels.filter(x=>x>=l).length;return p},[0,0,0,0]);
 const inFriends=()=>state.scope==='friends';
 const activeId=()=>inFriends()?state.friendId:state.classId;
+const isIrumi=()=>activeId()==='bountyhunter';
 const friendLevels=(id=activeId())=>state.friendLevels[id]||[FRIENDS[id].level,0];
 const currentLevels=()=>inFriends()?friendLevels():state.levels;
 const stages=()=>inFriends()
@@ -173,16 +179,20 @@ function renderHero(){
   $('classes').innerHTML=group.map((id,i)=>{
     const k=CLASS[id], f=FRIENDS[id], l=f?friendLevels(id)[0]:state.levels[i];
     const title=f?f.nick:k.label;
-    const role=f?k.label+' · Main'+(l?' '+l:''):i===0?'Main do Irumi · nível '+l:k.branch+' · '+(l?'nível '+l:'sub planejada');
+    const role=f?k.label+' · Main'+(l?' '+l:''):i===0?'Main · nível '+l:k.branch+' · '+(l?'nível '+l:'sub planejada');
     return '<button class="class-btn" style="--cc:'+k.color+'" data-action="class" data-id="'+id+'" aria-pressed="'+(id===activeId())+'"><img src="'+emblem(id)+'" alt=""><span><strong>'+e(title)+'</strong><small>'+e(role)+'</small></span></button>';
   }).join('');
-  $('hero').innerHTML='<div class="hero-copy"><p class="eyebrow">'+e(friend?c.label+' · Main · '+c.branch:c.full+' · '+c.branch)+'</p><h1 id="hero-title">'+e(friend?friend.nick:c.label)+'</h1><p class="tagline">'+e(c.headline)+'</p><p>'+e(c.role)+'</p>'+(friend?'<button type="button" class="chip-button share-button" data-action="share">Copiar link desta build</button><div id="share-fallback" hidden></div>':'')+'</div><div class="hero-art" aria-hidden="true"><img src="'+emblem(activeId())+'" alt=""></div>';
+  const heroLabel=friend?c.label+' · Main · '+c.branch:isIrumi()?'Irumi · Rogue':c.full+' · '+c.branch;
+  $('hero').innerHTML='<div class="hero-copy"><p class="eyebrow">'+e(heroLabel)+'</p><h1 id="hero-title">'+e(friend?friend.nick:c.label)+'</h1><p class="tagline">'+e(c.headline)+'</p>'+(isIrumi()?'':'<p>'+e(c.role)+'</p>')+(friend?'<button type="button" class="chip-button share-button" data-action="share">Copiar link desta build</button><div id="share-fallback" hidden></div>':'')+'</div><div class="hero-art" aria-hidden="true"><img src="'+emblem(activeId())+'" alt=""></div>';
   $('section-planner-label').textContent=friend?'Builds dos amigos':'Planejador pessoal';
   $('section-progress-label').textContent=friend?'Progressão da classe principal':'Do 67 ao 75';
   $('estrategia').hidden=Boolean(friend);
 }
 function renderStage(ctx){
-  $('build-tabs').innerHTML=Object.entries(BUILDS[activeId()]).map(([id,p])=>'<button class="build-btn" data-action="build" data-id="'+id+'" aria-pressed="'+(activeBuild()===id)+'">'+e(p.name)+'</button>').join('');
+  const buildButtons=ids=>ids.map(id=>'<button class="build-btn" data-action="build" data-id="'+id+'" aria-pressed="'+(activeBuild()===id)+'">'+e(BUILDS[activeId()][id].name)+'</button>').join('');
+  $('build-tabs').innerHTML=isIrumi()
+    ? buildButtons(['balanced','ward'])+'<details class="other-builds" '+(['farm','assassin'].includes(activeBuild())||$('build-tabs').querySelector('details[open]')?'open':'')+'><summary>Outras builds</summary><div>'+buildButtons(['farm','assassin'])+'</div></details>'
+    : buildButtons(Object.keys(BUILDS[activeId()]));
   const labels=inFriends()?['Nível da main','Nível da única sub']:PERSONAL_IDS.map(id=>CLASS[id].label);
   const chars=currentLevels();
   $('stage-bar').innerHTML='<label><small>Etapa exibida</small><select id="stage" data-field="stage"><option value="-1">'+(inFriends()?'Níveis informados':'Seu personagem')+'</option>'+stages().map(([label],i)=>'<option value="'+i+'" '+(stage()===i?'selected':'')+'>'+e(label)+'</option>').join('')+'</select></label>'+
@@ -194,6 +204,33 @@ function renderStage(ctx){
     return '<div style="--tone:'+COLORS[g]+'"><small>'+e(title)+'</small><b>'+ctx.pool[g]+'</b><span>'+ctx.allocated[g]+' planejados · '+(ctx.pool[g]-ctx.allocated[g])+' livres</span><span>'+marked+' marcados · '+(ctx.actual[g]-marked)+' a marcar</span></div>';
   }).join('');
   document.querySelectorAll('[data-action=view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===state.view));
+}
+function irumiMilestones(rows, levelsNow){
+  const projected=levelsNow.slice();
+  const steps=[];
+  for(const [slot,level] of [[1,50],[1,55],[0,70],[0,75]]){
+    if(projected[slot]>=level)continue;
+    projected[slot]=level;
+    const [,category]=CATALOG.milestones.find(([milestone])=>milestone===level);
+    const point=rows[category][budget(projected)[category]-1];
+    steps.push({...point,label:(slot===0?'Spoiler ':'Paladin ')+level});
+  }
+  return steps;
+}
+function renderIrumiQuick(ctx){
+  const container=$('irumi-quick');
+  container.hidden=!isIrumi();
+  if(!isIrumi())return;
+  const current=ctx.p.flatMap((rows,category)=>tally(rows,ctx.actual[category]));
+  const steps=irumiMilestones(ctx.p,currentLevels());
+  const pointLabel=point=>e(nodeFor(point.id).name)+' <span>nv. '+point.rank+'</span>';
+  const talentRows=points=>points.map(point=>{
+    const node=nodeFor(point.id);
+    return '<li><img src="'+node.icon+'" alt="" width="25" height="25"><span>'+pointLabel(point)+'</span></li>';
+  }).join('');
+  container.innerHTML='<div class="quick-summary"><p>'+e(build().summary)+'</p><a href="#dyes">Ver dyes e equipamento</a></div>'+
+    '<div class="quick-columns"><section class="data-card"><h3>Talentos para colocar agora</h3><ul class="quick-list">'+talentRows(current)+'</ul></section>'+
+    (steps.length?'<section class="data-card"><h3>Próximos marcos</h3><ul class="quick-list quick-milestones">'+steps.map(point=>'<li><b>'+e(point.label)+'</b><span>'+pointLabel(point)+'</span></li>').join('')+'</ul></section>':'')+'</div>';
 }
 function drawConnections(canvas,nodes,ctx){
   const drawing=canvas.getContext('2d');
@@ -306,33 +343,46 @@ function renderCompare(ctx){
 function renderEquipment(){
   const b=build(),c=currentClass();
   const gearIcons=Object.entries(CATALOG.classes[activeId()].gear||{});
-  const dyes=c.dyes?'<article class="data-card dyes-card"><h3>Dyes</h3>'+c.dyes.map(({name,symbols,detail})=>
+  const dyes=c.dyes?'<article id="dyes" class="data-card dyes-card"><h3>Dyes</h3>'+c.dyes.map(({name,symbols,detail})=>
     '<h4>'+e(name)+'</h4><ul>'+symbols.map(symbol=>'<li><code>'+e(symbol)+'</code></li>').join('')+'</ul><p>'+e(detail)+'</p>'
   ).join('')+'<p>'+sourceLinks(['dyes'])+'</p></article>':'';
+  const skills=c.skills.map(([title,detail])=>{
+    const skill=CATALOG.classes[activeId()].skills?.[title];
+    return '<article class="data-card"><div class="gear-row">'+(skill?'<img class="mini-icon" alt="" src="'+skill+'">':'')+'<h3>'+e(title)+'</h3></div><p>'+e(detail)+'</p></article>';
+  }).join('');
   $('equipment').innerHTML='<div class="data-grid"><article class="data-card"><p class="eyebrow">'+e(b.tag)+'</p><h3>'+e(b.name)+'</h3>'+
   b.gear.map(g=>{
     const art=gearIcons.filter(([label])=>g.includes(label));
     return '<div class="gear-row">'+(art.length?art.map(([label,src])=>'<img class="mini-icon" alt="'+e(label)+'" src="'+src+'">').join(''):'<span aria-hidden="true">◇</span>')+e(g)+'</div>';
   }).join('')+
-  '<p><b>Rotação.</b> '+e(b.play)+'</p></article>'+dyes+c.skills.map(([title,detail])=>{
-    const skill=CATALOG.classes[activeId()].skills?.[title];
-    return '<article class="data-card"><div class="gear-row">'+(skill?'<img class="mini-icon" alt="" src="'+skill+'">':'')+'<h3>'+e(title)+'</h3></div><p>'+e(detail)+'</p></article>';
-  }).join('')+'</div><p class="notice">As indicações de equipamento são recomendações de uso. Confira exigência da grade, SA, raridade, enchant e disponibilidade no seu mundo.</p><p>'+sourceLinks(c.links)+'</p>';
+  '<p><b>Rotação.</b> '+e(b.play)+'</p></article>'+dyes+(isIrumi()?'':skills)+'</div>'+
+  (isIrumi()?'<details class="equipment-details"><summary>Habilidades e referências</summary><div class="data-grid">'+skills+'</div><p>'+sourceLinks(c.links)+'</p></details>':'<p class="notice">As indicações de equipamento são recomendações de uso. Confira exigência da grade, SA, raridade, enchant e disponibilidade no seu mundo.</p><p>'+sourceLinks(c.links)+'</p>');
 }
 function renderStrategy(){
   const nextRoutes=['Paladin 45 → 50 → 52 → 55. Ganhe um básico no 50, abra acesso à segunda sub no 52 e ganhe um ponto de arquétipo no 55.','Spellhowler 20 → 40 → 45 → 50 → 52. No 52, abra o Phantom Ranger. Dois slots novos até 40 somam dois pontos básicos.','Leve o Spoiler ao 70 para o primeiro Master e ao 75 para o primeiro Master Rogue. Se já estiver jogando a main diariamente, pode antecipar esses marcos.','Leve cada sub a 60 para completar os básicos do slot. No 65 fecha o segundo ponto de arquétipo, no 70 entra Master e no 75 entra Master de arquétipo.'];
   $('strategy').innerHTML='<div class="data-grid"><article class="data-card"><h3>Ordem sugerida</h3><ol>'+nextRoutes.map(x=>'<li>'+e(x)+'</li>').join('')+'</ol><p>'+sourceLinks(['sub','talent'])+'</p></article>'+
-  '<article class="data-card"><h3>Presets para começar</h3><ul><li><b>Spoiler.</b> PvP equilibrado e Farm são os dois gratuitos. Reserve o 3 para Assassino e o 4 para Anti-magos. Antecipe Anti-magos se o foco mágico já atrapalha seus fights.</li><li><b>Paladin.</b> Defensivo e Agressivo nos dois gratuitos.</li><li><b>Spellhowler e Phantom Ranger.</b> Farm e PvP equilibrado gratuitos. Burst no slot 3 quando justificar o gasto.</li></ul></article>'+
+  '<article class="data-card"><h3>Presets para começar</h3><ul><li><b>Spoiler.</b> PvP com dual blunt e Farm são os dois gratuitos. Assassino e Anti-magos podem ocupar os slots extras.</li><li><b>Paladin.</b> Defensivo e Agressivo nos dois gratuitos.</li><li><b>Spellhowler e Phantom Ranger.</b> Farm e PvP equilibrado gratuitos. Burst no slot 3 quando justificar o gasto.</li></ul></article>'+
   '<article class="data-card"><h3>Um total por personagem</h3><p>Todos recebem o saldo completo. Os ranks e os slots salvos são independentes por classe. Bless the Body e Magic Barrier servem a várias classes, mas cada uma aprende sua própria versão do preset. O arquétipo da classe ativa determina as escolhas.</p><p>Slots 3 e 4 são desbloqueados separadamente por classe. O patch lista 500 mil e 5 milhões de Adena. Rebaixar ranks já salvos pode ter custo ao confirmar. '+sourceLinks(['patch','talent'])+'</p></article>'+
   '<article class="data-card"><h3>Manter seu Paladin</h3><p>Eu manteria o Tank 45 atual. Já investiu nele e ele complementa o grupo com Royal Sacrifice e Shield of Faith, conforme o nível. Se você ainda estivesse fazendo a escolha e quisesse utilidade ofensiva de controle, avaliaria Shillien Knight. A rota do planner é para Paladin. A troca preserva pontos já obtidos no slot, mas reinicia os presets da sub trocada. '+sourceLinks(['paladin','shillien','talent'])+'</p></article></div>';
 }
 function renderSources(){
   $('sources').innerHTML='<p>A disposição do mapa segue as coordenadas do planejador web oficial. As linhas unem as seleções da mesma faixa para leitura visual. Os ranks dependem do tipo de ponto e das condições listadas no talento. '+(inFriends()?'O saldo desta aba considera apenas a main e a sub informada. As builds recomendadas são para a main.':'O preset inicial supõe as outras duas subs ainda fechadas. O saldo completo de 32 pressupõe os quatro slots no 75.')+'</p><div class="source-grid">'+fullSources(Object.keys(SOURCES))+'</div>';
 }
+function renderLayout(){
+  const shouldFocus=isIrumi();
+  const main=$('inicio');
+  if(main.classList.contains('irumi-layout')===shouldFocus)return;
+  main.classList.toggle('irumi-layout',shouldFocus);
+  $('talent-details').open=!shouldFocus;
+  $('guide-details').open=!shouldFocus;
+}
+function revealGuide(hash){
+  if(['#progressao','#comparar','#estrategia','#fontes'].includes(hash))$('guide-details').open=true;
+}
 function render(){
  const ctx=stageContext();
  if(!nodeFor(selected))selected=ctx.p[0][0].id;
- renderHero();renderStage(ctx);renderTree(ctx);renderBrief();renderInspector(ctx);renderSlots();renderProgress(ctx);renderCompare(ctx);renderEquipment();if(!inFriends())renderStrategy();renderSources();
+ renderLayout();renderHero();renderStage(ctx);renderIrumiQuick(ctx);renderTree(ctx);renderBrief();renderInspector(ctx);renderSlots();renderProgress(ctx);renderCompare(ctx);renderEquipment();if(!inFriends())renderStrategy();renderSources();
 }
 let toastTimer;
 function toast(message){
@@ -386,6 +436,8 @@ function end(restore){
  }
 }
 document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(link)revealGuide(link.hash);
   const b=event.target.closest('button[data-action]');
   if(!b||b.disabled)return;
   const id=b.dataset.id,a=b.dataset.action;
@@ -446,6 +498,13 @@ document.addEventListener('change', event=>{
 });
 let resize;
 window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{const map=$('map-lines');if(map)drawConnections(map,CATALOG.classes[activeId()].nodes,stageContext());},70);});
-window.addEventListener('hashchange',()=>{if(openSharedBuild())end();});
+window.addEventListener('hashchange',()=>{
+  if(openSharedBuild())end();
+  else revealGuide(window.location.hash);
+});
+$('talent-details').addEventListener('toggle',()=>{
+  if($('talent-details').open)renderTree(stageContext());
+});
 openSharedBuild();
 render();
+revealGuide(window.location.hash);

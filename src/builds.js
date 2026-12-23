@@ -1,6 +1,7 @@
 const SOURCES = {
   talent: ['Catálogo e FAQ de talentos', 'https://mw5.community/topic/220894-talent-system-%E2%80%94-new-possibilities-for-your-character/?comment=3135880&do=findComment'],
   patch: ['Patch #20 · 14/12/2026', 'https://mw5.community/topic/220887-patchnote-141226-liberta-ultimata-alpha-1-global-update-20/'],
+  roguePatch: ['Patch #21 · mudanças de Rogue', 'https://mw5.community/topic/220927-patchnote-211226-liberta-ultimata-alpha-1-global-update-21/'],
   map: ['Planejador oficial · posições e ícones', 'https://lu4.org/talent_system'],
   sub: ['Wiki LU4 · subclasses', 'https://mw2.wiki/lu4-b-w-c/posts/post/800-sub-class-on-lu4'],
   sets: ['Wiki LU4 · bônus de sets', 'https://masterwork.wiki/lu4/posts/post/558-cba-grade-sets-upgrades'],
@@ -24,9 +25,18 @@ const STEPS = [
   ['Todas no 65+', [75,65,65,65]], ['Todas no 70+', [75,70,70,70]], ['Build completa', [75,75,75,75]]
 ];
 const CLASS = {
-  bountyhunter:{label:'Spoiler', full:'Bounty Hunter / Fortune Seeker', branch:'Rogue', color:'#eab46e', headline:'Controle de perto. Dano na abertura.', role:'Heavy + blunt como base do personagem, com presets para farm, adaga e resistência a magos.', slots:['balanced','farm','assassin','ward'],
+  bountyhunter:{label:'Spoiler', full:'Bounty Hunter / Fortune Seeker', branch:'Rogue', color:'#eab46e', headline:'Tallum Heavy + dual blunt B HP', slots:['balanced','farm','assassin','ward'],
+    dyes:[{
+      name:'Comece com +2 STR',
+      symbols:['+2 STR / −2 CON'],
+      detail:'Use se ainda toma muito dano de magos ou morre antes da segunda rotação no mass. Você ganha ataque físico com uma perda menor de HP e CP.'
+    },{
+      name:'Aumente para +4 STR',
+      symbols:['+4 STR / −4 CON'],
+      detail:'Troque para esta dye quando já aguenta o foco com a Tallum Heavy e a dual blunt B HP, e quer mais pressão. As duas opções preservam DEX. Use só uma delas para começar.'
+    }],
     skills:[['Crushing Strike','Ataque físico em área que reduz defesas e resistência a stun. Com blunt ou dual blunt, pode ativar Collector’s Guard quando o talento estiver aprendido.'],['Spoil / Sweeper','Spoil prepara o monstro e Sweeper recolhe os itens extras. Avalie o farm por itens por tempo, consumo e interrupções.'],['Hide / Backstab','Use Hide para escolher o ângulo. Backstab é um Blow pelas costas. Surgical Aim melhora a chance de acertar Blows.'],['Collector’s Experience / Potential Ability','Collector’s Experience favorece o kit de blunt. Potential Ability favorece dagger com light. Para Blows, avalie DEX, acerto e posicionamento.']],
-    links:['bountyhunter','blows','sets','aSets','dual','weapons']},
+    links:['bountyhunter','blows','sets','aSets','dual','weapons','roguePatch']},
   paladin:{label:'Paladin', full:'Tank · Paladin', branch:'Knight', color:'#77cac1', headline:'Segure a entrada e proteja a party.', role:'Seu Tank 45 usa Heavy, escudo e arma de uma mão nos dois presets.', slots:['defense','offense'],
     dyes:[{
       name:'Linha de frente',
@@ -59,10 +69,10 @@ const CLASS = {
 const make=(name,tag,summary,strength,weak,gear,play,g,a,m,x)=>({name,tag,summary,strength,weak,gear,play,order:[g,a,m,x]});
 const BUILDS = {
  bountyhunter:{
-  balanced:make('PvP equilibrado','Heavy + blunt','Preset principal para mass e briga de spot. Entre com a party, pressione com controle e use Crushing Strike na janela do grupo.','HP, consistência das skills e pressão em área.','Exige contato. Pode sofrer contra pressão mágica concentrada.',['Tallum Heavy + Ice Storm Hammer rara +4 Focus (seu setup)','Majestic Heavy para futuro setup de linha de frente','Art of Battle Axe × Art of Battle Axe como rota de dual blunt A'], 'Abra com controle, aplique Crushing Strike e guarde uma saída para quando receber foco.',
-   [['bless_the_body',3],['debuff',3],['fighting_spirit',3],['magic_barrier',3],['skill_focus',3],['skill_power',1]],
+  balanced:make('PvP · dual blunt','Tallum Heavy + dual blunt B HP','Sua build principal para mass e briga de spot. Prioriza HP e defesa mágica nos básicos, com consistência de acerto no arquétipo.','Sobrevive melhor à entrada e mantém acesso ao controle.','Precisa fechar distância. A chance de aplicar stun ainda depende da resistência do alvo.',['Tallum Heavy + dual blunt B com HP','Use as melhores joias de defesa mágica disponíveis para o seu nível'], 'Entre com Blazing Boost quando a party acompanhar. Use Crushing Strike para enfraquecer o alvo e Hammer Crush na janela de controle. Depois de liberar Collector’s Guard, mantenha a dual blunt equipada durante o bônus.',
+   [['bless_the_body',3],['magic_barrier',3],['debuff',3],['fighting_spirit',3],['body_fortitude',3],['wind_walk',1]],
    [['tricks_of_the_trade',3],['combat_readiness',3],['stay_on_target',2]],
-   ['vitality','precision','physical_arts','area_control'],['collectors_guard','slip_the_net','tactical_entry','evasive_resolve']),
+   ['vitality','area_control','physical_arts','magic_protection'],['collectors_guard','slip_the_net','tactical_entry','evasive_resolve']),
   farm:make('Farm / PvE','Blunt · rotação','Mais ciclos de Spoil e Sweeper por sessão. Prioriza dano a monstros e custo de MP para manter a rotação.','Dano constante em PvE e economia de MP.','Os principais multiplicadores de PvE perdem valor em luta contra players.',['Use sua Ice Storm Hammer +4 Focus com Tallum Heavy','Dual blunt com Majestic Heavy é uma rota futura, se o ganho real compensar','Compare kills e itens por minuto com o custo de shots'], 'Use Spoil antes da morte do mob. Ajuste o tamanho do pull pelo consumo e tempo de recuperação.',
    [['hunter',3],['physical_clarity',3],['skill_power',3],['bless_the_body',3],['skill_focus',3],['mana_recovery',1]],
    [['combat_readiness',3],['frontal_technique',3],['tricks_of_the_trade',2]],

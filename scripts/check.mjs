@@ -32,7 +32,7 @@ test('as etapas planejadas não antecipam a próxima subclass',()=>{
 test('os presets atuais preservam a prioridade e o orçamento verificados',()=>{
   const result=run('PLANS.bountyhunter.balanced.slice(0,2).map((p,g)=>tally(p,[6,2][g]).map(x=>[x.id,x.rank]))');
   assert.deepEqual(result,[
-    [['basic_bless_the_body',3],['basic_debuff',3]],[['rogue_tricks_of_the_trade',2]]
+    [['basic_bless_the_body',3],['basic_magic_barrier',3]],[['rogue_tricks_of_the_trade',2]]
   ]);
 });
 
@@ -41,4 +41,19 @@ test('Skoll usa os pontos do Gladiador 72, sem gastar o saldo do Irumi',()=>{
   assert.equal(run('nodeFor(PLANS.gladiator.mass[2][0].id,"gladiator").name'),'Master Area Control');
   assert.deepEqual(run('(() => {state.scope="friends";state.friendId="gladiator";state.friendLevels.gladiator=[72,45];return stageContext().pool;})()'),[6,2,1,0]);
   assert.deepEqual(run('(() => {state.scope="personal";return stageContext().pool;})()'),[6,2,0,0]);
+});
+
+
+test('Irumi preserva as marcações que continuam na ordem do plano PvP',()=>{
+  const saved={checked:{'bountyhunter:balanced':[6,2,2,1],'bountyhunter:farm':[5,1,1,0]}};
+  const migrated=vm.createContext({CATALOG:catalog,localStorage:{getItem:()=>JSON.stringify(saved)}});
+  vm.runInContext([read('builds.js'),read('friends.js'),model].join('\n'),migrated);
+  const checked=JSON.parse(vm.runInContext('JSON.stringify(state.checked)',migrated));
+  assert.deepEqual(checked,{'bountyhunter:balanced':[3,2,1,1],'bountyhunter:farm':[5,1,1,0]});
+});
+
+test('Collector’s Guard mantém a duração e a exigência de arma do patch 21',()=>{
+  const node=catalog.classes.bountyhunter.nodes.find(n=>n.id==='rogue_master_collectors_guard');
+  assert.match(node.effects[0],/8 sec/);
+  assert.match(node.effects[0],/Keep a blunt or dual blunt equipped/);
 });

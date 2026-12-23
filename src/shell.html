@@ -12,7 +12,7 @@
 <header class="top">
   <a href="#inicio" class="brand"><span class="brand-mark" aria-hidden="true">✦</span><span>GRIMÓRIO <b>LU4</b></span></a>
   <nav aria-label="Seções do guia"><a href="#planner">Talentos</a><a href="#progressao">Progressão</a><a href="#comparar">Comparar</a><a href="#equipamento">Equipamento</a></nav>
-  <span class="patch">ALPHA 1 <span>·</span> PATCH #20</span>
+  <span class="patch">LU4 ALPHA 1</span>
 </header>
 <main id="inicio">
 <div class="seg scope-tabs" role="group" aria-label="Grupo de builds">
@@ -25,6 +25,9 @@
   <section class="builder pane" aria-label="Planejamento de talentos">
     <div class="section-top"><div><p class="eyebrow" id="section-planner-label">Planejador pessoal</p><h2>Talentos</h2></div><a class="text-link" href="https://lu4.org/talent_system" target="_blank" rel="noopener noreferrer">Mapa oficial ↗</a></div>
     <div id="build-tabs" class="build-tabs" role="group" aria-label="Build"></div>
+    <div id="irumi-quick" hidden></div>
+    <details id="talent-details" class="optional-details" open>
+    <summary class="irumi-toggle">Árvore de talentos, níveis e saldo</summary>
     <div id="stage-bar" class="stage-bar"></div>
     <div id="budget" class="budget"></div>
     <div class="map-title">
@@ -35,6 +38,7 @@
     </div>
     <div id="tree"></div>
     <div class="legend" aria-label="Legenda da árvore"><span><i class="acquired"></i>Marcado</span><span><i class="next"></i>Próximo da faixa</span><span><i class="ready"></i>Cabe na etapa</span><span><i class="future"></i>Planejado</span><span><i class="unused"></i>Fora da build</span><span><i class="locked"></i>Sem acesso</span></div>
+    </details>
   </section>
   <aside class="side" aria-label="Detalhes da build">
     <section class="pane brief" id="brief"></section>
@@ -42,6 +46,12 @@
     <section class="pane preset-panel" id="presets"></section>
   </aside>
 </div>
+<section id="equipamento" class="pane section-block">
+ <div class="section-top"><div><p class="eyebrow">Armas, armaduras e atributos</p><h2>Equipamento e rotação</h2></div></div>
+ <div id="equipment"></div>
+</section>
+<details id="guide-details" class="optional-details" open>
+<summary class="irumi-toggle">Progressão completa, comparação e fontes</summary>
 <section id="progressao" class="pane section-block">
  <div class="section-top"><div><p class="eyebrow" id="section-progress-label">Do 67 ao 75</p><h2>Progressão e checklist</h2></div></div>
  <div id="progress"></div>
@@ -49,10 +59,6 @@
 <section id="comparar" class="pane section-block">
  <div class="section-top"><div><p class="eyebrow">Escolha a função</p><h2>Comparar builds</h2></div></div>
  <div id="comparison"></div>
-</section>
-<section id="equipamento" class="pane section-block">
- <div class="section-top"><div><p class="eyebrow">Armas, armaduras e atributos</p><h2>Equipamento e rotação</h2></div></div>
- <div id="equipment"></div>
 </section>
 <section class="pane section-block" id="estrategia">
  <div class="section-top"><div><p class="eyebrow">Personagem completo</p><h2>Rota de subclasses</h2></div></div>
@@ -62,8 +68,9 @@
  <div class="section-top"><div><p class="eyebrow">Validação</p><h2>Fontes e escopo</h2></div></div>
  <div id="sources"></div>
 </section>
+</details>
 </main>
-<footer><span>GRIMÓRIO LU4</span><span>Planejamento local · Patch #20 · 14/12/2026</span><a href="#inicio">Voltar ao topo ↑</a></footer>
+<footer><span>GRIMÓRIO LU4</span><span>Catálogo #20 · Rogue atualizado pelo patch #21</span><a href="#inicio">Voltar ao topo ↑</a></footer>
 <div role="status" aria-live="polite" class="toast" id="toast"></div>
 <script>/*CATALOG*/</script>
 <script>/*BUILDS*/</script>
